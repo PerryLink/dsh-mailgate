@@ -1,0 +1,8 @@
+- insert:
+    - id: perrylink-mail-bridge
+      name: 'dsh-mailgate'
+      config:
+        enabled: true
+        readOnly: true
+        requireMaskScanBeforeSend: true
+        maxSummaryBytes: 8192

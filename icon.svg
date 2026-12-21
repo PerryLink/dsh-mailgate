@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="PerryLink Mail Bridge">
+  <rect width="128" height="128" rx="28" fill="#0b1020"/>
+  <rect x="10" y="10" width="108" height="108" rx="22" fill="#141b30" stroke="#f59e0b" stroke-width="3"/>
+  <rect x="24" y="36" width="80" height="56" rx="8" fill="#1e293b" stroke="#fcd34d" stroke-width="3"/>
+  <path d="M26 40l38 28 38-28" fill="none" stroke="#fcd34d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

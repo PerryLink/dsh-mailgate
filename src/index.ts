@@ -1,4 +1,4 @@
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { defineTool as baseDefineTool, type InferArgs, type ParameterSchemaSpec, type ToolDefinition, type ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import type { Context } from '@deepseek-ai/cordis'
 import {
   DEFAULT_MAIL_BRIDGE_CONFIG,
@@ -14,6 +14,18 @@ export * from './contracts.js'
 export * from './core.js'
 export * from './guards.js'
 
+type TextBlock = { type: 'text'; text: string }
+
+function defineTool<S extends ParameterSchemaSpec, R>(options: {
+  name: string
+  description: string
+  parameters: S
+  output: { schema: ValueSchemaSpec; render: (args: InferArgs<S>, value: any) => TextBlock[] }
+  execute: (args: InferArgs<S>, exec?: any) => Promise<R>
+}): ToolDefinition {
+  return baseDefineTool(options as never)
+}
+
 export const name = 'dsh-mailgate'
 export const inject = {
   required: ['tools'] as const,
@@ -21,8 +33,6 @@ export const inject = {
 }
 
 export interface MailBridgeContext extends Context {
-  effect?: (fn: () => (() => void) | void) => void
-  on?: (event: string, listener: (payload: { toolName?: string }) => void) => void
   approval?: ApprovalGate
   dshMask?: MaskScanner
 }
@@ -112,16 +122,17 @@ export async function apply(
   if (!config.enabled) return service
 
   // Layer 3 defense: tools/pre-execute blocks mail_send in readOnly mode
-  ctx.on?.('tools/pre-execute', (payload) => {
-    if (payload.toolName === 'mail_send' && config.readOnly) {
+  ctx.on?.('tools/pre-execute', async (exec, next) => {
+    if (exec.name === 'mail_send' && config.readOnly) {
       throw new MailBridgeError('E_MAIL_PREEXEC_BLOCKED', 'tools/pre-execute blocked mail_send in readOnly mode')
     }
+    return next()
   })
 
   const registerAll = () => {
     for (const tool of createTools(service, config, ctx.approval)) ctx.tools.register(tool)
   }
-  if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll() })
+  if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll(); return () => {} })
   else registerAll()
   return service
 }

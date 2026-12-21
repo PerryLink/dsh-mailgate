@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { MailBridgeService } from '../src/core.ts'
-import { assertSafeMailHost, needsChinaImapIdHandshake } from '../src/guards.ts'
-import { apply } from '../src/index.ts'
+import { MailBridgeService } from '../lib/core.js'
+import { assertSafeMailHost, needsChinaImapIdHandshake } from '../lib/guards.js'
+import { apply } from '../lib/index.js'
 
 test('163/126/QQ hosts enable IMAP ID handshake and SSRF blocks private/metadata hosts', () => {
   assert.equal(needsChinaImapIdHandshake('imap.163.com'), true)
@@ -46,12 +46,12 @@ test('mail_export_eml produces REP v1 SHA-256 evidence and mail_send fails close
 
 test('readOnly mode hides mail_send at registration and blocks it in tools/pre-execute', async () => {
   const registered: Array<{ name: string }> = []
-  let hook: ((p: { toolName?: string }) => void) | undefined
+  let hook: ((exec: { name: string; arguments?: unknown }, next: () => Promise<{ kind: 'allow' }>) => unknown) | undefined
   await apply({
     tools: { register: (t: { name: string }) => registered.push(t) },
-    on: (ev: string, fn: (p: { toolName?: string }) => void) => { if (ev === 'tools/pre-execute') hook = fn },
+    on: (ev: string, fn: (...args: any[]) => unknown) => { if (ev === 'tools/pre-execute') hook = fn as typeof hook },
   } as never)
   assert.equal(registered.length, 6)
   assert.ok(!registered.some((t) => t.name === 'mail_send'))
-  assert.throws(() => hook?.({ toolName: 'mail_send' }), /E_MAIL_PREEXEC_BLOCKED/)
+  await assert.rejects(async () => await hook?.({ name: 'mail_send', arguments: {} }, async () => ({ kind: 'allow' as const })), /E_MAIL_PREEXEC_BLOCKED/)
 })

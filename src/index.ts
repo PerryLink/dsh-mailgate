@@ -27,10 +27,7 @@ function defineTool<S extends ParameterSchemaSpec, R>(options: {
 }
 
 export const name = 'dsh-mailgate'
-export const inject = {
-  required: ['tools'] as const,
-  optional: ['perrylinkSecret', 'dshMask', 'approval'] as const,
-}
+export const inject = ['tools'] as const
 
 export interface MailBridgeContext extends Context {
   approval?: ApprovalGate
@@ -116,10 +113,10 @@ export function createTools(service: MailBridgeService, config: MailBridgeConfig
 export async function apply(
   ctx: MailBridgeContext,
   rawConfig: Partial<MailBridgeConfig> = {},
-): Promise<MailBridgeService> {
+): Promise<void> {
   const config: MailBridgeConfig = { ...DEFAULT_MAIL_BRIDGE_CONFIG, ...rawConfig }
-  const service = new MailBridgeService(config, ctx.dshMask)
-  if (!config.enabled) return service
+  const service = new MailBridgeService(config, ctx.get('dshMask'))
+  if (!config.enabled) return
 
   // Layer 3 defense: tools/pre-execute blocks mail_send in readOnly mode
   ctx.on?.('tools/pre-execute', async (exec, next) => {
@@ -130,9 +127,8 @@ export async function apply(
   })
 
   const registerAll = () => {
-    for (const tool of createTools(service, config, ctx.approval)) ctx.tools.register(tool)
+    for (const tool of createTools(service, config, ctx.get('approval'))) ctx.tools.register(tool)
   }
   if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll(); return () => {} })
   else registerAll()
-  return service
 }

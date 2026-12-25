@@ -7,7 +7,7 @@ English | [简体中文](README-zh.md)
 **Multi-protocol IMAP/SMTP/JMAP email bridge and `.eml` REP v1 evidence archiver for DeepSeek Harness — built-in 163/126/QQ `IMAP ID` handshake, `dsh-keyseam` auth, `dsh-mask` outbound scanning, and Fail-Closed `mail_send` approval.**
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero runtime dependencies
+DSH `>=0.3.0-rc.4 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero runtime dependencies
 <!-- /automd:compat -->
 
 ## Overview
@@ -71,9 +71,9 @@ Configurable options are `enabled` (`true`), `readOnly` (`true`), `requireMaskSc
 
 ## Compatibility
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0`
+- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.5.0-0`
 - **Node.js**: `>=24.9.0 <25`
-- **Peer dependencies**: `@deepseek-ai/cordis ^4.2.1`, `@deepseek-ai/dsh-tools >=0.3.0-rc.4 <0.4.0-0`
+- **Peer dependencies**: `@deepseek-ai/cordis ^4.2.1`, `@deepseek-ai/dsh-tools >=0.3.0-rc.4 <0.5.0-0`
 - **Runtime dependencies**: None (zero dependencies)
 
 ## Extensions & Advanced Usage

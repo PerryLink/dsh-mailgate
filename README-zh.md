@@ -12,14 +12,14 @@ DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · 零运行
 
 ## 简介
 
-`dsh-mailgate`（Cordis Row ID：`perrylink-mail-bridge`）为 DeepSeek Harness 提供 IMAP、SMTP 与 JMAP 邮箱接入能力，内置国内 163、126、QQ 邮箱所需的 `IMAP ID` 握手支持。`mail_export_eml` 可完整保留原始 MIME 头与 DKIM/SPF 验证摘要并输出 SHA-256 REP v1 证据文件；默认只读模式隐藏 `mail_send`，开启写模式后强制叠加 `dsh-mask` 出站扫描与 Fail-Closed `ctx.approval`。
+`dsh-mailgate`为 DeepSeek Harness 提供 IMAP、SMTP 与 JMAP 邮箱接入能力，内置国内 163、126、QQ 邮箱所需的 `IMAP ID` 握手支持。`mail_export_eml` 可完整保留原始 MIME 头与 DKIM/SPF 验证摘要并输出 SHA-256 REP v1 证据文件；默认只读模式隐藏 `mail_send`，开启写模式后强制叠加 `dsh-mask` 出站扫描与 Fail-Closed `ctx.approval`。
 
 ## 快速上手
 
 安装插件并在 Profile 中引入 `cordis.patch.yml`：
 
 ```bash
-dsh plugin install dsh-mailgate
+dsh plugin --profile <name> add dsh-mailgate
 ```
 
 ```yaml
@@ -33,7 +33,7 @@ dsh plugin install dsh-mailgate
         maxSummaryBytes: 8192
 ```
 
-默认即可使用 6 个非发送工具（目录列表、检索、读信、下载附件、导出 `.eml` 证据、创建草稿）；仅在需要外发邮件时再关闭只读并通过脱敏扫描与审批。
+请先安装并配置 `dsh-keyseam` 注入邮箱认证凭据（163/126/QQ 邮箱需使用授权码）。默认即可使用 6 个非发送工具（例如直接发送：“列出邮箱文件夹并检索最近 5 封未读邮件”）；仅在需要外发邮件时再关闭只读并通过脱敏扫描与审批。
 
 ## 核心能力
 
@@ -73,7 +73,7 @@ dsh plugin install dsh-mailgate
 
 - **DeepSeek Harness**：`>=0.4.0-alpha.1 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
-- **对等依赖**：`@deepseek-ai/cordis ^4.2.1`、`@deepseek-ai/dsh-tools >=0.3.0-rc.4 <0.4.0-0`
+- **对等依赖**：`@deepseek-ai/cordis ^4.2.1`、`@deepseek-ai/dsh-tools >=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`
 - **运行时依赖**：无（零依赖）
 
 ## 扩展与进阶

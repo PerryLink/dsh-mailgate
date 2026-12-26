@@ -12,14 +12,17 @@ DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero runt
 
 ## Overview
 
-`dsh-mailgate` (Cordis Row ID: `perrylink-mail-bridge`) bridges IMAP, SMTP, and JMAP mailboxes into DeepSeek Harness, including built-in `IMAP ID` handshake support for Chinese providers (163, 126, QQ Mail). It archives complete `.eml` files with full MIME headers, DKIM/SPF verification summaries, and SHA-256 REP v1 evidence hashes, while keeping `mail_send` hidden in default read-only mode and gating outbound delivery behind `dsh-mask` scanning and Fail-Closed `ctx.approval`.
+`dsh-mailgate` bridges IMAP, SMTP, and JMAP mailboxes into DeepSeek Harness, including built-in `IMAP ID` handshake support for Chinese providers (163, 126, QQ Mail). It archives complete `.eml` files with full MIME headers, DKIM/SPF verification summaries, and SHA-256 REP v1 evidence hashes, while keeping `mail_send` hidden in default read-only mode and gating outbound delivery behind `dsh-mask` scanning and Fail-Closed `ctx.approval`.
 
 ## Quick Start
+
+> **Before You Start**: Store your IMAP/SMTP/JMAP password or app token in `dsh-keyseam` (`perrylinkSecret`) first. Defaults to `readOnly: true` (`mail_send` stays hidden until `readOnly: false`).
 
 Install the plugin and add its profile patch (`cordis.patch.yml`):
 
 ```bash
-dsh plugin install dsh-mailgate
+dsh plugin --profile <name> add dsh-mailgate
+# Replace <name> with `desktop` (DSH Desktop) or `web` (CLI/Web)
 ```
 
 ```yaml
@@ -33,7 +36,7 @@ dsh plugin install dsh-mailgate
         maxSummaryBytes: 8192
 ```
 
-Use `mail_list_folders`, `mail_search`, `mail_read_thread`, `mail_download_attachment`, `mail_export_eml`, and `mail_draft_create` in default read-only mode; set `readOnly: false` only when you need approval-gated `mail_send`.
+**First prompt to try**: `List my mailbox folders and summarize the 5 most recent unread emails` (uses `mail_list_folders`, `mail_search`, `mail_read_thread` in default read-only mode; set `readOnly: false` only when you need approval-gated `mail_send`).
 
 ## Core Capabilities
 
@@ -73,7 +76,7 @@ Configurable options are `enabled` (`true`), `readOnly` (`true`), `requireMaskSc
 
 - **DeepSeek Harness**: `>=0.4.0-alpha.1 <0.5.0-0`
 - **Node.js**: `>=24.9.0 <25`
-- **Peer dependencies**: `@deepseek-ai/cordis ^4.2.1`, `@deepseek-ai/dsh-tools >=0.3.0-rc.4 <0.4.0-0`
+- **Peer dependencies**: `@deepseek-ai/cordis ^4.2.1`, `@deepseek-ai/dsh-tools >=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`
 - **Runtime dependencies**: None (zero dependencies)
 
 ## Extensions & Advanced Usage

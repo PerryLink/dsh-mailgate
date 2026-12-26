@@ -9,6 +9,7 @@ import {
 } from './contracts.js'
 import { MailBridgeService } from './core.js'
 import { clampSummary } from './guards.js'
+import { formatSetupHintText, toStructuredSetupHint, type SetupHintPayload } from './internal/setup-hint.js'
 
 export * from './contracts.js'
 export * from './core.js'
@@ -41,8 +42,26 @@ export function createTools(service: MailBridgeService, config: MailBridgeConfig
     name: 'mail_list_folders',
     description: 'List mailbox folders.',
     parameters: {},
-    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { folders: string[] }) => text(v.folders.join(', ')) },
-    async execute() { return { folders: service.listFolders() } },
+    output: {
+      schema: { type: 'object', additionalProperties: true },
+      render: (_a, v: { folders: string[]; setupHint?: SetupHintPayload }) =>
+        text(v.folders.length > 0 ? v.folders.join(', ') : (v.setupHint ? formatSetupHintText(v.setupHint) : 'No mailbox folders.')),
+    },
+    async execute() {
+      const folders = service.listFolders()
+      if (folders.length === 0) {
+        return {
+          folders,
+          setupHint: toStructuredSetupHint({
+            code: 'E_MAIL_NO_FOLDERS',
+            summary: '当前邮箱连接尚未发现任何文件夹。',
+            nextAction: '检查 IMAP/SMTP 服务器配置，并确认已通过 dsh-keyseam 绑定邮箱凭据。',
+            yamlSnippet: 'dsh plugin --profile <name> add dsh-keyseam',
+          }),
+        }
+      }
+      return { folders }
+    },
   })
 
   const search = defineTool({
@@ -121,7 +140,15 @@ export async function apply(
   // Layer 3 defense: tools/pre-execute blocks mail_send in readOnly mode
   ctx.on?.('tools/pre-execute', async (exec, next) => {
     if (exec.name === 'mail_send' && config.readOnly) {
-      throw new MailBridgeError('E_MAIL_PREEXEC_BLOCKED', 'tools/pre-execute blocked mail_send in readOnly mode')
+      throw new MailBridgeError(
+        'E_MAIL_PREEXEC_BLOCKED',
+        formatSetupHintText({
+          code: 'E_MAIL_PREEXEC_BLOCKED',
+          summary: 'tools/pre-execute blocked mail_send in readOnly mode.',
+          nextAction: '在 dsh-mailgate 配置中设置 readOnly: false 并重启 profile，再经由审批网关发信。',
+          yamlSnippet: 'config:\n  readOnly: false',
+        }),
+      )
     }
     return next()
   })

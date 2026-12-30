@@ -8,13 +8,13 @@
 **面向 DeepSeek Harness 的多协议 IMAP/SMTP/JMAP 邮件桥与 `.eml` 证据归档插件：内置 163/126/QQ `IMAP ID` 握手、`dsh-keyseam` 凭证注入、`dsh-mask` 出站扫描与 Fail-Closed 发送审批。**
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · 零运行时依赖
+DSH `>=0.4.0-rc.1 <0.5.0-0`（兼容 `0.4.1-alpha.1` PTC 默认模式） · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · 零运行时依赖
 <!-- /automd:compat -->
 
 
 ### 装完后第一句试试
 
-> 使用 dsh-mailgate 对当前工作区执行一次快速检查并输出结构化摘要。
+> 用 `mail_list_folders` 列出邮箱文件夹，并用 `mail_search` 检索最近 5 封未读邮件。
 
 ## 简介
 
@@ -82,9 +82,9 @@ dsh plugin --profile <name> add dsh-mailgate
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**：`>=24.9.0 <25 || >=26.13.1`
-- **对等依赖**：`@deepseek-ai/cordis ^4.2.1`、`@deepseek-ai/dsh-tools >=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`
+- **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`（兼容 `0.4.1-alpha.1` PTC 默认模式）
+- **Node.js**：`^24.22.3 || >=26.13.1`
+- **对等依赖**：`@deepseek-ai/cordis ^4.3.0`、`@deepseek-ai/dsh-tools >=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`
 - **运行时依赖**：无（零依赖）
 
 ## 扩展与进阶

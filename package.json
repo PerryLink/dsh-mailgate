@@ -1,6 +1,6 @@
 {
   "name": "dsh-mailgate",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Multi-protocol IMAP/SMTP/JMAP email bridge and .eml evidence archiver for DeepSeek Harness: supports 163/126/QQ IMAP ID handshake, dsh-keyseam auth, dsh-mask outbound scanning, and Fail-Closed approval on mail_send.",
   "type": "module",
   "main": "./lib/index.js",

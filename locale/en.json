@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Mail Bridge",
-    "description": "IMAP/SMTP/JMAP email bridge and .eml evidence archiver with secret-seam auth and Fail-Closed send approval."
+    "description": "IMAP/SMTP/JMAP email bridge and .eml evidence archiver with secret-seam auth and Fail-Closed send approval.",
+    "detail": "docs/MARKET-en.md"
   }
 }
